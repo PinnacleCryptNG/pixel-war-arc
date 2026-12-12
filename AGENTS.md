@@ -36,3 +36,4 @@
 - `src/components/PixelCanvas.tsx` — Canvas API grid with zoom/pan, click to select
 - `src/components/PaintSidebar.tsx` — color picker, selection summary, approve + paint flow
 - `src/components/SeasonPanel.tsx` — season countdown, prize pool, claim earnings, end season
+- `src/components/AskAomiPanel.tsx` — Aomi widget, Arc Testnet guest chat, starter prompts

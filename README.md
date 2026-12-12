@@ -72,6 +72,8 @@ Open [http://localhost:5173](http://localhost:5173) — the app will prompt your
 bun run build
 ```
 
+`npm run build` runs the TypeScript check and then Vite.
+
 Output goes to `dist/`.
 
 ### Run contract tests
@@ -97,8 +99,13 @@ The following variables are used only during **contract deployment** (not needed
 | `RPC_PROXY_BASE_URL` | Arc Studio RPC proxy base URL | Arc Studio only (optional outside Studio) |
 | `RPC_PROXY_TOKEN` | Arc Studio RPC proxy token | Arc Studio only (optional outside Studio) |
 | `RPC_PROXY_CHAINS` | Comma-separated chain keys for the proxy | Arc Studio only (optional outside Studio) |
+| `VITE_AOMI_BASE_URL` | Optional Aomi API origin. Empty uses `https://aomi.chat` | Frontend (optional) |
+| `VITE_AOMI_AGENT` | Optional agent slug (`publisher/name`). Empty uses `aomi/main` | Frontend (optional) |
+| `VITE_AOMI_API_KEY` | Optional private-agent key. Empty keeps public guest mode | Frontend (optional) |
 
 > The `RPC_PROXY_*` variables are injected automatically inside Arc Studio and are not needed when running locally or deploying to Vercel/Netlify.
+
+> Leave the three `VITE_AOMI_*` variables empty to chat with Aomi in public guest mode. No API key and no wallet are required to start. A browser wallet is requested only when a prepared transaction needs a signature. Copy `.env.example` if you want to point at another deployment. Vite inlines `VITE_*` values into the browser bundle, so do not commit a real key.
 
 ---
 
@@ -111,6 +118,7 @@ The following variables are used only during **contract deployment** (not needed
 5. **Paint** — confirm the transaction; your pixels appear on the canvas within seconds
 6. **Steal** — click an owned pixel to see its current price; pay 2× to steal it and earn when others steal it back
 7. **Claim earnings** — open the Season tab; your accumulated earnings are claimable any time
+8. **Ask Aomi** — open the panel beside the canvas (or the Aomi tab on a phone). Starter prompts inspect the contract, check USDC, or prepare a paint or steal on Arc Testnet. Chat starts immediately. Connect a wallet only if you approve a signature.
 
 ---
 
@@ -131,7 +139,8 @@ The following variables are used only during **contract deployment** (not needed
 │       ├── LandingPage.tsx   # Hero, how-to-play, rules
 │       ├── PixelCanvas.tsx   # Canvas API grid — zoom, pan, touch, click
 │       ├── PaintSidebar.tsx  # Color picker, approve + paint flow
-│       └── SeasonPanel.tsx   # Countdown, prize pool, claim earnings
+│       ├── SeasonPanel.tsx   # Countdown, prize pool, claim earnings
+│       └── AskAomiPanel.tsx  # Aomi chat for Arc Testnet, guest mode
 ├── foundry.toml              # Foundry config (via_ir = true)
 └── README.md
 ```

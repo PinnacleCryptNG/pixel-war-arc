@@ -131,6 +131,53 @@ body {
 .fade-in-delay-2 { animation: fadeIn 0.4s 0.2s ease both; }
 .fade-in-delay-3 { animation: fadeIn 0.4s 0.35s ease both; }
 
+/* ── Ask Aomi ───────────────────────────────────────────────────────── */
+.aomi-launch {
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--border-2);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.aomi-launch:hover { background: var(--surface-3); }
+.aomi-chip {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-2);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.aomi-chip:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--border-2);
+  color: var(--ink);
+}
+.aomi-chip:disabled { opacity: 0.55; cursor: default; }
+.ask-aomi-widget { display: flex; min-width: 0; min-height: 0; }
+.ask-aomi [data-testid="aomi-frame"] {
+  background: var(--bg2);
+  box-shadow: none;
+  border-radius: 0;
+  max-width: 100%;
+}
+/* The widget ships a generic welcome and DeFi suggestions. PixelWar supplies its own prompts.
+   !important beats the widget stylesheet, which loads later at equal specificity. */
+.ask-aomi .aui-thread-welcome-message,
+.ask-aomi .aui-thread-welcome-suggestions { display: none !important; }
+.ask-aomi .aui-thread-welcome-root { padding-top: 8px; }
+.ask-aomi .aui-user-message-root,
+.ask-aomi .aui-user-message-root *,
+.ask-aomi .aui-assistant-message-root,
+.ask-aomi .aui-assistant-message-root * {
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  max-width: 100%;
+}
+
 /* ── ConnectKit overrides ───────────────────────────────────────────── */
 :root {
   --ck-font-family: 'DM Sans', sans-serif;
