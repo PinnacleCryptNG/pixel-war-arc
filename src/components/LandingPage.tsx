@@ -167,6 +167,9 @@ export function LandingPage({ onEnter }: Props) {
           <p className="text-xs" style={{ color: 'var(--subtle)' }}>
             Free to play on Arc Testnet · No ETH needed
           </p>
+          <p className="text-xs" style={{ color: 'var(--muted)', lineHeight: 1.5 }}>
+            Ask Aomi is on the canvas. Chat in guest mode, then connect a wallet only if you sign a paint or steal.
+          </p>
         </div>
       </section>
 

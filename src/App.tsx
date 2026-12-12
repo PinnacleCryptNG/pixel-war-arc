@@ -1,11 +1,20 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
 import { useAccount, useSwitchChain, usePublicClient } from 'wagmi';
 import { ConnectKitButton } from 'connectkit';
-import { Paintbrush, Trophy, RefreshCw, ChevronDown, X, Info } from 'lucide-react';
+import { Paintbrush, Trophy, RefreshCw, ChevronDown, X, Info, Sparkles } from 'lucide-react';
 import { PixelCanvas } from './components/PixelCanvas';
 import { PaintSidebar } from './components/PaintSidebar';
 import { SeasonPanel } from './components/SeasonPanel';
 import { LandingPage } from './components/LandingPage';
+const AskAomiPanel = lazy(() => import('./components/AskAomiPanel').then((mod) => ({ default: mod.AskAomiPanel })));
+
+function AomiFallback() {
+  return (
+    <div className="flex-1 flex items-center justify-center text-sm" style={{ color: 'var(--muted)' }}>
+      Opening Aomi…
+    </div>
+  );
+}
 import { PIXEL_WAR_ADDRESS, PIXEL_WAR_ABI, PIXEL_WAR_CHAIN_ID } from './abi';
 import type { PixelData } from './components/PixelCanvas';
 
@@ -59,7 +68,20 @@ function GameSidebar({ tab, onTabChange, selectedIds, pixels, paintColor, onColo
 const GRID  = 100;
 const CHUNK = 200;
 
+function useIsDesktop() {
+  const query = '(min-width: 1024px)';
+  const [isDesktop, setIsDesktop] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const onChange = () => setIsDesktop(media.matches);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+  return isDesktop;
+}
+
 export default function App() {
+  const isDesktop = useIsDesktop();
   const { address, chainId } = useAccount();
   const { switchChain }      = useSwitchChain();
   const isWrongChain = !!address && chainId !== PIXEL_WAR_CHAIN_ID;
@@ -74,6 +96,9 @@ export default function App() {
   const [activeSheet, setActiveSheet]     = useState<Sheet | null>(null);
   // desktop sidebar active tab
   const [sidebarTab, setSidebarTab]       = useState<Sheet>('paint');
+  // Ask Aomi: open beside the canvas on desktop, sheet on small screens
+  const [desktopAomiOpen, setDesktopAomiOpen] = useState(true);
+  const [mobileAomiOpen, setMobileAomiOpen]   = useState(false);
   const refreshKey = useRef(0);
 
   // ─── load pixels ────────────────────────────────────────────────────
@@ -115,6 +140,7 @@ export default function App() {
     });
     // On mobile: auto-open paint sheet on first tap
     setActiveSheet(s => s === null ? 'paint' : s);
+    setMobileAomiOpen(false);
     // On desktop: switch sidebar to paint tab
     setSidebarTab('paint');
   }, []);
@@ -170,6 +196,23 @@ export default function App() {
           >
             <RefreshCw size={14} />
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (isDesktop) setDesktopAomiOpen(open => !open);
+              else {
+                setMobileAomiOpen(open => !open);
+                setActiveSheet(null);
+              }
+            }}
+            className="aomi-launch flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-semibold"
+            aria-pressed={isDesktop ? desktopAomiOpen : mobileAomiOpen}
+            style={(isDesktop ? desktopAomiOpen : mobileAomiOpen) ? { borderColor: 'var(--accent)', color: 'var(--accent-2)' } : undefined}
+          >
+            <Sparkles size={14} />
+            <span className="hidden sm:inline">Ask Aomi</span>
+            <span className="sm:hidden">Aomi</span>
+          </button>
           <ConnectKitButton />
         </div>
       </header>
@@ -216,6 +259,18 @@ export default function App() {
           )}
         </div>
 
+        {/* ── Ask Aomi, docked beside the canvas on desktop ──── */}
+        {isDesktop && desktopAomiOpen && (
+          <aside
+            className="flex flex-col shrink-0 min-h-0 min-w-0"
+            style={{ width: 380, maxWidth: '100%', borderLeft: '1px solid var(--border)', background: 'var(--bg2)' }}
+          >
+            <Suspense fallback={<AomiFallback />}>
+              <AskAomiPanel onClose={() => setDesktopAomiOpen(false)} />
+            </Suspense>
+          </aside>
+        )}
+
         {/* ── Desktop sidebar (hidden on mobile) ──────────────── */}
         <aside
           className="hidden lg:flex flex-col shrink-0"
@@ -241,6 +296,18 @@ export default function App() {
         }}
       >
         <button
+          onClick={() => {
+            setMobileAomiOpen(open => !open);
+            setActiveSheet(null);
+          }}
+          className="flex flex-col items-center justify-center gap-0.5 flex-1 py-2 text-xs"
+          style={{ color: mobileAomiOpen ? 'var(--accent-2)' : 'var(--muted)' }}
+        >
+          <Sparkles size={18} />
+          <span>Aomi</span>
+        </button>
+
+        <button
           onClick={handleRefresh}
           className="flex flex-col items-center justify-center gap-0.5 flex-1 py-2 text-xs"
           style={{ color: 'var(--subtle)' }}
@@ -250,7 +317,7 @@ export default function App() {
         </button>
 
         <button
-          onClick={() => setActiveSheet(s => s === 'paint' ? null : 'paint')}
+          onClick={() => { setMobileAomiOpen(false); setActiveSheet(s => s === 'paint' ? null : 'paint'); }}
           className="flex flex-col items-center justify-center gap-0.5 flex-1 py-2 text-xs relative"
           style={{ color: activeSheet === 'paint' ? 'var(--accent-2)' : 'var(--muted)' }}
         >
@@ -267,7 +334,7 @@ export default function App() {
         </button>
 
         <button
-          onClick={() => setActiveSheet(s => s === 'season' ? null : 'season')}
+          onClick={() => { setMobileAomiOpen(false); setActiveSheet(s => s === 'season' ? null : 'season'); }}
           className="flex flex-col items-center justify-center gap-0.5 flex-1 py-2 text-xs"
           style={{ color: activeSheet === 'season' ? 'var(--pixel-yellow)' : 'var(--muted)' }}
         >
@@ -275,6 +342,31 @@ export default function App() {
           <span>Season</span>
         </button>
       </nav>
+
+      {/* ── Mobile Ask Aomi sheet ──────────────────────────────── */}
+      {!isDesktop && mobileAomiOpen && (
+        <div>
+          <div
+            className="fixed inset-0"
+            style={{ background: 'rgba(0,0,0,0.5)', zIndex: 10000 }}
+            onClick={() => setMobileAomiOpen(false)}
+          />
+          <div
+            className="fixed left-0 right-0 bottom-0 flex flex-col min-w-0"
+            style={{
+              zIndex: 10001,
+              top: 52,
+              background: 'var(--bg2)',
+              borderTop: '1px solid var(--border-2)',
+              boxShadow: '0 -8px 40px rgba(0,0,0,0.6)',
+            }}
+          >
+            <Suspense fallback={<AomiFallback />}>
+              <AskAomiPanel onClose={() => setMobileAomiOpen(false)} />
+            </Suspense>
+          </div>
+        </div>
+      )}
 
       {/* ── Mobile slide-up sheet ──────────────────────────────── */}
       {activeSheet !== null && (

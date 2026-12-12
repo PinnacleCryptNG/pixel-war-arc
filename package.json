@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "deploy:self": "bun run ./scripts/self-deploy.ts",
     "compass:deploy": "bun run ./scripts/compass-deploy.ts",
     "fetch:abi": "bun run ./scripts/fetch-abi.ts",
@@ -15,6 +17,7 @@
     "contracts:test": "forge test"
   },
   "dependencies": {
+    "@aomi-labs/widget": "6.0.2",
     "@circle-fin/adapter-viem-v2": "^1.19.2",
     "@circle-fin/app-kit": "^1.18.0",
     "@circle-fin/developer-controlled-wallets": "^10.8.1",
